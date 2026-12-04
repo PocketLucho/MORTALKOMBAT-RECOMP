@@ -7,9 +7,12 @@
 # Uses the system C++ compiler, or downloads Zig once (SteamOS). Nothing is distributed.
 #   ./build_recomp.sh [mk mk2 mk3 umk3]
 set -e
+# --pause: launched from "Recompilar - Recompile.desktop"; keep the terminal open at the end.
+PAUSE=0; if [ "$1" = "--pause" ]; then PAUSE=1; shift; fi
+pause() { if [ $PAUSE = 1 ]; then printf '\n'; read -rp "Pulsa Intro para cerrar / Press Enter to close... " _ || true; fi; }
 cd "$(dirname "$(readlink -f "$0")")"
 say() { printf '\n\033[31m== %s\033[0m\n   %s\n' "$1" "$2"; }
-fail() { printf '\n\033[31mERROR: %s\n       %s\033[0m\n' "$1" "$2"; rm -rf tools/gen; [ -t 0 ] || sleep 8; exit 1; }
+fail() { printf '\n\033[31mERROR: %s\n       %s\033[0m\n' "$1" "$2"; rm -rf tools/gen; if [ $PAUSE = 1 ]; then pause; elif ! [ -t 0 ]; then sleep 8; fi; exit 1; }
 say "MORTAL KOMBAT RECOMP: recompilacion estatica" "MORTAL KOMBAT RECOMP: static recompilation"
 MK=${MKRECOMP:-tools/recomp/mkrecomp}
 SDK=${RC_SDK:-tools/recomp/sdk}
@@ -38,11 +41,11 @@ say "Compilador: $CXX" "Compiler: $CXX"
 
 GAMES=("$@"); [ ${#GAMES[@]} -eq 0 ] && GAMES=(mk mk2 mk3 umk3)
 JOBS=$(nproc 2>/dev/null || echo 4)
-FLAGS="-std=c++17 -O2 -fPIC -fvisibility=hidden -fno-strict-aliasing -w -I$PWD/$SDK"
+FLAGS="-std=c++17 -O2 -fPIC -fvisibility=hidden -fno-strict-aliasing -w -I."   # SDK headers are copied next to the generated code: paths with spaces
 mkdir -p recomp
 built=0
 for g in "${GAMES[@]}"; do
-  rm -rf tools/gen; mkdir -p tools/gen
+  rm -rf tools/gen; mkdir -p tools/gen; cp "$SDK"/*.h tools/gen/
   MISS=(); [ -f "recomp/$g.miss" ] && MISS=("recomp/$g.miss")
   if ! "$MK" . "$g" tools/gen "${MISS[@]}" 2>tools/gen/log.txt; then
     printf '   %s\n' "$(tail -1 tools/gen/log.txt)"; continue
@@ -59,3 +62,4 @@ rm -rf tools/gen   # the generated C++ comes from the game: it is not kept
 say "Listo. Los juegos recompilados salen con REC en el menu." "Done. Recompiled games show REC in the menu."
 printf '   Juega un rato y vuelve a ejecutarlo: se anade el codigo que falto (recomp/*.miss).\n   Play for a while and run it again: the code that was missed (recomp/*.miss) is added.\n'
 [ -t 0 ] || sleep 6
+pause

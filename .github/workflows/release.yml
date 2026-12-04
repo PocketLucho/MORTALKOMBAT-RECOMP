@@ -115,7 +115,7 @@ jobs:
           cp mkrecomp out/MKRecomp/tools/recomp/ && chmod 755 out/MKRecomp/tools/recomp/mkrecomp
           cp src/recomp/rc_abi.h src/recomp/rc_module.h src/mame/cpu/tms34010/34010macros.h out/MKRecomp/tools/recomp/sdk/
           cp dist/MKRecomp/build_recomp.sh "dist/MKRecomp/Recompilar - Recompile.desktop" out/MKRecomp/
-          chmod 755 out/MKRecomp/build_recomp.sh
+          chmod 755 out/MKRecomp/build_recomp.sh "out/MKRecomp/Recompilar - Recompile.desktop"
           tar -C out -czf MKRecomp-linux-x64.tar.gz MKRecomp
       - uses: actions/upload-artifact@v4
         with:

@@ -1,6 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=MK Recomp - Recompilar / Recompile
-Exec=sh -c "cd \"$(dirname \"%k\")\" && ./build_recomp.sh"
+Comment=Recompila los juegos desde tus ROMs / Recompiles the games from your ROMs
+Exec=bash -c 'exec "${0%/*}/build_recomp.sh" --pause' %k
 Terminal=true
 Icon=applications-development
